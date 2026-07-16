@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Series de Fourier — Tutor Interactivo
 
-## Getting Started
+App educativa (Next.js App Router + React + Tailwind CSS + Recharts) que enseña,
+paso a paso, la deducción de la serie de Fourier en senos de medio intervalo para
+`f(x) = x` en `0 < x < π`, con un simulador interactivo y un tutor de IA (gpt-4o-mini).
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Next.js 16** (App Router) + React 19 + TypeScript
+- **Tailwind CSS v4** — diseño "Liquid Glass" (glassmorphism estilo iOS)
+- **Recharts** — gráfica interactiva f(x) original vs. aproximación de Fourier
+- **KaTeX / react-katex** — renderizado de las fórmulas matemáticas
+- **OpenAI SDK** (`gpt-4o-mini`) — tutor de IA vía Route Handler
+
+## Estructura
+
+```
+app/
+  layout.tsx          # layout raíz, fuentes, metadata
+  page.tsx             # ensambla tutorial + simulador + chat
+  globals.css          # tema "Liquid Glass"
+  api/chat/route.ts     # endpoint del tutor de IA (OpenAI)
+components/
+  GlassCard.tsx         # tarjeta de vidrio reutilizable
+  MathTutorial.tsx      # deducción matemática paso a paso (KaTeX)
+  ControlPanel.tsx       # sliders de N, intervalo y puntos
+  FourierChart.tsx       # gráfica Recharts
+  CoefficientsPanel.tsx   # tabla de coeficientes bₙ
+  AIChatWidget.tsx        # chat flotante del tutor de IA
+lib/
+  fourier.ts             # matemática: bₙ, suma parcial, LaTeX, datos de la gráfica
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Desarrollo local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+cp .env.example .env.local   # agrega tu OPENAI_API_KEY
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Abre [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Variables de entorno
 
-To learn more about Next.js, take a look at the following resources:
+| Variable          | Descripción                                   |
+| ----------------- | ---------------------------------------------- |
+| `OPENAI_API_KEY`  | Clave de la API de OpenAI para el tutor de IA. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Despliegue (GitHub + Vercel)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# 1. Inicializar y subir a GitHub
+git add -A
+git commit -m "Initial commit"
+gh repo create <nombre-repo> --public --source=. --remote=origin --push
 
-## Deploy on Vercel
+# 2. Instalar Vercel CLI y vincular el proyecto
+npm i -g vercel
+vercel link
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# 3. Configurar la variable de entorno y desplegar a producción
+vercel env add OPENAI_API_KEY production
+vercel --prod
+```
